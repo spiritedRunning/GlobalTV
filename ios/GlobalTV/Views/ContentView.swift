@@ -81,23 +81,15 @@ struct ContentView: View {
                     RoundedRectangle(cornerRadius: 4)
                         .fill(SignalDeskTheme.onAir)
                         .frame(width: 10, height: 26)
-                    VStack(alignment: .leading, spacing: 1) {
-                        Text(vm.brand.name)
-                            .font(.system(size: 15, weight: .heavy, design: .monospaced))
-                            .foregroundStyle(SignalDeskTheme.ink)
-                        Text(vm.brand.label)
-                            .font(.caption2)
-                            .foregroundStyle(SignalDeskTheme.muted)
-                    }
+                    Text(vm.brand.name)
+                        .font(.system(size: 15, weight: .heavy, design: .monospaced))
+                        .foregroundStyle(SignalDeskTheme.ink)
                 }
                 Spacer()
-                HStack(spacing: 12) {
-                    clockItem(label: "LOCAL", value: vm.localTimeText)
-                    clockItem(label: "UTC", value: vm.utcTimeText)
-                }
+                clockItem(label: vm.channelTimeLabel, value: vm.channelTimeText)
             }
 
-            Text(vm.brand.tagline)
+            Text("开眼看世界")
                 .font(.title2.weight(.bold))
                 .foregroundStyle(SignalDeskTheme.ink)
             Text("来自 \(vm.regions.count) 个地区的 \(vm.allChannels.count) 个频道，原生直连播放。")

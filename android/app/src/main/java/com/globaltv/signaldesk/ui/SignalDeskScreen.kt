@@ -145,23 +145,17 @@ fun SignalDeskScreen(viewModel: SignalDeskViewModel) {
                                             .background(SignalDeskColors.OnAir)
                                     )
                                     Spacer(Modifier.width(10.dp))
-                                    Column {
-                                        Text(
-                                            brand.name,
-                                            color = SignalDeskColors.Ink,
-                                            fontSize = 15.sp,
-                                            fontWeight = FontWeight.ExtraBold,
-                                            fontFamily = FontFamily.Monospace
-                                        )
-                                        Text(brand.label, color = SignalDeskColors.Muted, fontSize = 11.sp)
-                                    }
+                                    Text(
+                                        brand.name,
+                                        color = SignalDeskColors.Ink,
+                                        fontSize = 15.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontFamily = FontFamily.Monospace
+                                    )
                                 }
-                                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                                    ClockBadge("LOCAL", clock.local)
-                                    ClockBadge("UTC", clock.utc)
-                                }
+                                ClockBadge(clock.label, clock.time)
                             }
-                            Text(brand.tagline, color = SignalDeskColors.Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                            Text("开眼看世界", color = SignalDeskColors.Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                             Text(
                                 "来自 ${regions.size} 个地区的 ${allChannels.size} 个频道，原生直连播放。",
                                 color = SignalDeskColors.Muted,

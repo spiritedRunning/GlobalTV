@@ -29,8 +29,8 @@ import java.util.Locale
 import java.util.TimeZone
 
 data class ClockState(
-    val local: String = "--:--:--",
-    val utc: String = "--:--:--"
+    val label: String = "UTC",
+    val time: String = "--:--:--"
 )
 
 class SignalDeskViewModel(application: Application) : AndroidViewModel(application) {
@@ -135,6 +135,7 @@ class SignalDeskViewModel(application: Application) : AndroidViewModel(applicati
 
     fun selectChannel(channel: ChannelItem) {
         playerController.play(channel, 0)
+        updateChannelClock()
     }
 
     fun selectChannelById(id: String) {
@@ -230,20 +231,39 @@ class SignalDeskViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     private fun startClock() {
-        val localFmt = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
-        val utcFmt = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).apply {
-            timeZone = TimeZone.getTimeZone("UTC")
-        }
         viewModelScope.launch {
             while (true) {
-                val now = Date()
-                _clock.value = ClockState(
-                    local = localFmt.format(now),
-                    utc = utcFmt.format(now)
-                )
+                updateChannelClock()
                 delay(1000)
             }
         }
+    }
+
+    private fun updateChannelClock() {
+        val region = playerController.currentChannel.value?.region.orEmpty()
+        val (label, tzId) = timezoneForRegion(region)
+        val fmt = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).apply {
+            timeZone = TimeZone.getTimeZone(tzId)
+        }
+        _clock.value = ClockState(
+            label = label,
+            time = fmt.format(Date())
+        )
+    }
+
+    private fun timezoneForRegion(region: String): Pair<String, String> = when (region.lowercase()) {
+        "us" -> "US · ET" to "America/New_York"
+        "uk" -> "UK · GMT" to "Europe/London"
+        "sg" -> "SG · SGT" to "Asia/Singapore"
+        "au" -> "AU · SYD" to "Australia/Sydney"
+        "jp" -> "JP · JST" to "Asia/Tokyo"
+        "kr" -> "KR · KST" to "Asia/Seoul"
+        "in" -> "IN · IST" to "Asia/Kolkata"
+        "cn" -> "CN · CST" to "Asia/Shanghai"
+        "hk" -> "HK · HKT" to "Asia/Hong_Kong"
+        "tw" -> "TW · TST" to "Asia/Taipei"
+        "mo" -> "MO · MOT" to "Asia/Macau"
+        else -> "UTC" to "UTC"
     }
 
     override fun onCleared() {

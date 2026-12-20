@@ -31,8 +31,8 @@ final class SignalDeskViewModel: ObservableObject {
     @Published private(set) var isCheckingVisible = false
     @Published private(set) var checkProgressText: String = ""
 
-    @Published private(set) var localTimeText: String = "--:--:--"
-    @Published private(set) var utcTimeText: String = "--:--:--"
+    @Published private(set) var channelTimeLabel: String = "UTC"
+    @Published private(set) var channelTimeText: String = "--:--:--"
 
     let playerController = LivePlayerController()
     private let catalogService = CatalogService()
@@ -106,6 +106,7 @@ final class SignalDeskViewModel: ObservableObject {
 
     func selectChannel(_ channel: ChannelItem) {
         playerController.play(channel: channel, sourceIndex: 0)
+        updateChannelClock()
     }
 
     func selectChannelById(_ id: String) {
@@ -207,20 +208,38 @@ final class SignalDeskViewModel: ObservableObject {
     }
 
     private func startClock() {
-        let localFmt = DateFormatter()
-        localFmt.dateFormat = "HH:mm:ss"
-
-        let utcFmt = DateFormatter()
-        utcFmt.dateFormat = "HH:mm:ss"
-        utcFmt.timeZone = TimeZone(secondsFromGMT: 0)
-
         clockTask = Task { [weak self] in
             while !Task.isCancelled {
-                let now = Date()
-                self?.localTimeText = localFmt.string(from: now)
-                self?.utcTimeText = utcFmt.string(from: now)
+                self?.updateChannelClock()
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
             }
+        }
+    }
+
+    private func updateChannelClock() {
+        let region = playerController.currentChannel?.region ?? ""
+        let (label, tzId) = Self.timezoneForRegion(region)
+        let fmt = DateFormatter()
+        fmt.dateFormat = "HH:mm:ss"
+        fmt.timeZone = TimeZone(identifier: tzId) ?? TimeZone(secondsFromGMT: 0)
+        channelTimeLabel = label
+        channelTimeText = fmt.string(from: Date())
+    }
+
+    private static func timezoneForRegion(_ region: String) -> (String, String) {
+        switch region.lowercased() {
+        case "us": return ("US · ET", "America/New_York")
+        case "uk": return ("UK · GMT", "Europe/London")
+        case "sg": return ("SG · SGT", "Asia/Singapore")
+        case "au": return ("AU · SYD", "Australia/Sydney")
+        case "jp": return ("JP · JST", "Asia/Tokyo")
+        case "kr": return ("KR · KST", "Asia/Seoul")
+        case "in": return ("IN · IST", "Asia/Kolkata")
+        case "cn": return ("CN · CST", "Asia/Shanghai")
+        case "hk": return ("HK · HKT", "Asia/Hong_Kong")
+        case "tw": return ("TW · TST", "Asia/Taipei")
+        case "mo": return ("MO · MOT", "Asia/Macau")
+        default: return ("UTC", "UTC")
         }
     }
 }
