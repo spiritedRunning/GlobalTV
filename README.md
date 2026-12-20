@@ -1,4 +1,4 @@
-# GlobalTV (SIGNAL DESK · 世界信号台)
+# GlobalTV 
 
 Native iOS and Android clients for [SIGNAL DESK · 世界信号台](https://stevenspage.github.io/globaltvstation/).
 
