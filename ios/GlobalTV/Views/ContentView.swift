@@ -60,38 +60,66 @@ struct ContentView: View {
     }
 
     private var mainScrollView: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                mastheadHeader
-                PlayerMonitorView(controller: vm.playerController)
-                if !vm.featuredChannels.isEmpty {
-                    featuredSection
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    mastheadHeader
+                    PlayerMonitorView(controller: vm.playerController)
+                        .id("playerMonitor")
+                    if !vm.featuredChannels.isEmpty {
+                        featuredSection
+                    }
+                    guideSection
                 }
-                guideSection
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
+            .onChange(of: vm.playerController.currentChannel?.id) { newId in
+                guard newId != nil else { return }
+                withAnimation(.easeInOut(duration: 0.35)) {
+                    proxy.scrollTo("playerMonitor", anchor: .center)
+                }
+            }
         }
     }
 
     private var mastheadHeader: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
-                HStack(spacing: 10) {
-                    RoundedRectangle(cornerRadius: 4)
-                        .fill(SignalDeskTheme.onAir)
-                        .frame(width: 10, height: 26)
-                    Text(vm.brand.name)
-                        .font(.system(size: 15, weight: .heavy, design: .monospaced))
+            HStack(alignment: .center, spacing: 10) {
+                Image("BrandLogo")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 34, height: 34)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .stroke(SignalDeskTheme.lineStrong, lineWidth: 1)
+                    )
+
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text("GlobalTV")
+                        .font(.system(size: 19, weight: .heavy, design: .rounded))
                         .foregroundStyle(SignalDeskTheme.ink)
+                        .lineLimit(1)
+
+                    Text("开眼看世界")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(SignalDeskTheme.plate)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(SignalDeskTheme.surface2, in: Capsule())
+                        .overlay(
+                            Capsule().stroke(SignalDeskTheme.lineStrong, lineWidth: 1)
+                        )
+                        .lineLimit(1)
                 }
-                Spacer()
+                .minimumScaleFactor(0.8)
+
+                Spacer(minLength: 6)
+
                 clockItem(label: vm.channelTimeLabel, value: vm.channelTimeText)
             }
 
-            Text("开眼看世界")
-                .font(.title2.weight(.bold))
-                .foregroundStyle(SignalDeskTheme.ink)
             Text("来自 \(vm.regions.count) 个地区的 \(vm.allChannels.count) 个频道，原生直连播放。")
                 .font(.caption)
                 .foregroundStyle(SignalDeskTheme.muted)

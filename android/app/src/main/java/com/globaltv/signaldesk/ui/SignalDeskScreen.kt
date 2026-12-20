@@ -1,7 +1,9 @@
 package com.globaltv.signaldesk.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
@@ -38,6 +41,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,10 +50,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.globaltv.signaldesk.R
 import com.globaltv.signaldesk.model.CategoryLabels
 import com.globaltv.signaldesk.theme.SignalDeskColors
 
@@ -122,7 +130,19 @@ fun SignalDeskScreen(viewModel: SignalDeskViewModel) {
             }
 
             else -> {
+                val listState = rememberLazyListState()
+                val currentChannelId = currentChannel?.id
+
+                LaunchedEffect(currentChannelId) {
+                    if (currentChannelId != null) {
+                        val viewportHeight = listState.layoutInfo.viewportSize.height
+                        val offset = if (viewportHeight > 0) -(viewportHeight / 5) else 0
+                        listState.animateScrollToItem(index = 1, scrollOffset = offset)
+                    }
+                }
+
                 LazyColumn(
+                    state = listState,
                     modifier = Modifier
                         .fillMaxSize()
                         .padding(innerPadding),
@@ -137,25 +157,47 @@ fun SignalDeskScreen(viewModel: SignalDeskViewModel) {
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Box(
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.weight(1f)
+                                ) {
+                                    Image(
+                                        painter = painterResource(id = R.drawable.brand_logo),
+                                        contentDescription = "GlobalTV",
+                                        contentScale = ContentScale.Crop,
                                         modifier = Modifier
-                                            .size(width = 10.dp, height = 26.dp)
-                                            .clip(RoundedCornerShape(4.dp))
-                                            .background(SignalDeskColors.OnAir)
+                                            .size(34.dp)
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .border(1.dp, SignalDeskColors.LineStrong, RoundedCornerShape(8.dp))
                                     )
                                     Spacer(Modifier.width(10.dp))
                                     Text(
-                                        brand.name,
+                                        "GlobalTV",
                                         color = SignalDeskColors.Ink,
-                                        fontSize = 15.sp,
+                                        fontSize = 19.sp,
                                         fontWeight = FontWeight.ExtraBold,
-                                        fontFamily = FontFamily.Monospace
+                                        maxLines = 1
                                     )
+                                    Spacer(Modifier.width(8.dp))
+                                    Surface(
+                                        shape = RoundedCornerShape(50),
+                                        color = SignalDeskColors.Surface2,
+                                        border = BorderStroke(1.dp, SignalDeskColors.LineStrong)
+                                    ) {
+                                        Text(
+                                            "开眼看世界",
+                                            color = SignalDeskColors.Plate,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                        )
+                                    }
                                 }
+                                Spacer(Modifier.width(8.dp))
                                 ClockBadge(clock.label, clock.time)
                             }
-                            Text("开眼看世界", color = SignalDeskColors.Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                             Text(
                                 "来自 ${regions.size} 个地区的 ${allChannels.size} 个频道，原生直连播放。",
                                 color = SignalDeskColors.Muted,
