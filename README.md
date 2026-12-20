@@ -1,6 +1,6 @@
 # GlobalTV 
 
-Native iOS and Android clients for [SIGNAL DESK · 世界信号台](https://stevenspage.github.io/globaltvstation/).
+Native iOS and Android clients for [GlobalTV](https://stevenspage.github.io/globaltvstation/).
 
 ## Directory Structure
 
